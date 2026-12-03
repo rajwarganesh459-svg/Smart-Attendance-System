@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Class Attendance</title>
+<style>
+:root{--bg:#f1f3ee;--ink:#1c2822;--mute:#5d6a63;--line:#cfd6cc;--card:#fbfcfa;--ok:#1f6f54;--bad:#b4471a;--chalk:#f4d35e}
+@media(prefers-color-scheme:dark){:root{--bg:#141b17;--ink:#e8eee9;--mute:#9aa8a0;--line:#2c3932;--card:#1b2420;--ok:#5fc9a0;--bad:#f08a5d}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font:700 26px Georgia,serif;margin:0}h2{font:700 19px Georgia,serif;margin:28px 0 10px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
+input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
+button{cursor:pointer;background:var(--ok);color:#fff;border:0;font-weight:600}button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
+button.big{padding:13px 20px;font-size:17px}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:140px}
+.mute{color:var(--mute);font-size:14px}.err{color:var(--bad);min-height:1.4em}
+table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
+.pill{padding:2px 10px;border-radius:99px;font-size:14px;font-weight:600}.p{background:var(--ok);color:#fff}.a{border:1px solid var(--bad);color:var(--bad)}
+.codebox{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px;text-align:center;margin:12px 0}
+.codebox b{display:block;font:700 44px/1.1 "Courier New",monospace;letter-spacing:.18em;color:var(--chalk)}
+.grp{cursor:pointer}.grp:hover{border-color:var(--ok)}
+</style></head><body><main id="app"></main>
+<script>
+const $=s=>document.querySelector(s);let T=localStorage.tok,U=null,es=null,hb=null,pos=null,cur=null,poll=null;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+async function api(p,m='GET',b){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
+ const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d}
+const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const out=()=>{localStorage.removeItem('tok');T=null;U=null;es&&es.close();clearInterval(hb);clearInterval(poll);start()};
+
+async function start(){ try{U=await api('me')}catch{return authView()} U.role==='teacher'?teacherHome():studentHome() }
+
+function authView(){let mode='login';
+ const draw=()=>{$('#app').innerHTML=`<h1>Class Attendance</h1><p class="mute">Teachers send a code to students who are in the room. Students use it to mark themselves present.</p>
+ <div class="card"><div class="row"><input id="n" placeholder="Your name" autocomplete="username"><input id="p" type="password" placeholder="Password (4+ characters)" autocomplete="current-password"></div>
+ ${mode==='register'?`<div class="row" style="margin-top:8px"><label><input type="radio" name="r" value="teacher"> I am a teacher</label><label><input type="radio" name="r" value="student" checked> I am a student</label></div>`:''}
+ <div class="row" style="margin-top:12px"><button id="go">${mode==='login'?'Log in':'Create account'}</button><button class="ghost" id="sw">${mode==='login'?'Create an account':'I already have an account'}</button></div><div class="err" id="e"></div></div>`;
+ $('#sw').onclick=()=>{mode=mode==='login'?'register':'login';draw()};
+ $('#go').onclick=async()=>{try{const role=(document.querySelector('input[name=r]:checked')||{}).value;
+  const d=await api(mode,'POST',{name:$('#n').value,password:$('#p').value,role});T=d.token;localStorage.tok=T;start()}catch(e){$('#e').textContent=e.message}}};draw()}
+
+const head=t=>`<header><h1>${t}</h1><div class="row"><span class="mute">${esc(U.name)} (${U.role})</span><button class="ghost" onclick="out()">Log out</button></div></header>`;
+
+/* ---------- Teacher ---------- */
+async function teacherHome(){clearInterval(poll);cur=null;es&&es.close();
+ const gs=await api('groups');
+ $('#app').innerHTML=head('Your groups')+`<div class="card"><div class="row"><input id="gn" placeholder="New group name, e.g. Physics 10-B"><button id="mk">Create group</button></div><div class="err" id="e"></div></div>
+ ${gs.length?gs.map(g=>`<div class="card grp" data-id="${g.id}" tabindex="0"><b>${esc(g.name)}</b><div class="mute">${g.students} student${g.students==1?'':'s'} joined. Join code: <b>${g.joinCode}</b></div></div>`).join(''):'<p class="mute">No groups yet. Create one, then give students its join code.</p>'}`;
+ $('#mk').onclick=async()=>{try{await api('groups','POST',{name:$('#gn').value});teacherHome()}catch(e){$('#e').textContent=e.message}};
+ document.querySelectorAll('.grp').forEach(el=>{el.onclick=()=>teacherGroup(gs.find(g=>g.id===el.dataset.id));el.onkeydown=e=>e.key==='Enter'&&el.click()})}
+
+function teacherGroup(g){cur=g;let date=new Date().toLocaleDateString('en-CA');
+ $('#app').innerHTML=head(esc(g.name))+`<button class="ghost" onclick="teacherHome()">Back to groups</button>
+ <div class="card"><div class="mute">Students join with code <b style="font-size:20px;color:var(--ink)">${g.joinCode}</b></div></div>
+ <h2>Send attendance code</h2><div class="card">
+ <div class="row"><label>Who counts as in class?
+  <select id="mode"><option value="gps">Within distance of my location</option><option value="wifi">On the same Wi-Fi as me</option></select></label>
+  <label id="rl">Distance <input id="rad" type="number" value="100" min="10" max="1000" style="width:90px"> m</label>
+  <label>Valid for <input id="min" type="number" value="2" min="1" max="15" style="width:70px"> min</label></div>
+ <div class="row" style="margin-top:12px"><button class="big" id="send">Send code to students in class</button></div>
+ <div class="err" id="e"></div><div id="res"></div></div>
+ <h2>Automatic sending</h2><div class="card">
+ <label><input type="checkbox" id="ae"> Send the code automatically every class</label>
+ <div class="row" style="margin-top:10px"><label>Time <input type="time" id="at" value="09:00"></label>
+  <label>Check <select id="am"><option value="gps">Distance from this classroom</option><option value="wifi">Same Wi-Fi as this device</option></select></label>
+  <label>Radius <input id="ar" type="number" value="100" style="width:80px"> m</label>
+  <label>Valid <input id="amin" type="number" value="2" style="width:60px"> min</label></div>
+ <div class="row" style="margin-top:10px">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<label><input type="checkbox" class="ad" value="${i}" ${i>0&&i<6?'checked':''}> ${n}</label>`).join('')}</div>
+ <p class="mute">Be in the classroom with this device when you press Save: that spot (or its Wi-Fi) becomes the classroom. Keep the server running.</p>
+ <button id="asave">Save automatic schedule</button> <span class="mute" id="astat"></span><div class="err" id="ae2"></div></div>
+ <h2>Attendance for <input type="date" id="dt" value="${date}"></h2><div class="card" id="sheet"></div>`;
+ $('#mode').onchange=()=>$('#rl').style.display=$('#mode').value==='gps'?'':'none';
+ $('#dt').onchange=()=>{date=$('#dt').value;sheet()};
+ $('#send').onclick=async()=>{$('#e').textContent='';$('#send').disabled=true;
+  try{let lat=null,lng=null;const mode=$('#mode').value;
+   if(mode==='gps'){const p=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Location is blocked. Allow it in the browser, or use Wi-Fi mode.')),{enableHighAccuracy:true,timeout:10000}):no(new Error('This device cannot share location. Use Wi-Fi mode.')));lat=p.coords.latitude;lng=p.coords.longitude}
+   const r=await api(`groups/${g.id}/send-code`,'POST',{mode,lat,lng,radius:$('#rad').value,minutes:$('#min').value});
+   $('#res').innerHTML=`<p><b>Code sent to ${r.sent.length} student${r.sent.length==1?'':'s'}</b> (valid until ${fmt(r.expiresAt)}): ${r.sent.map(esc).join(', ')||'none'}</p>
+    ${r.skipped.length?`<p class="mute">Not sent:</p><ul class="mute">${r.skipped.map(s=>`<li>${esc(s.name)}: ${esc(s.reason)}</li>`).join('')}</ul>`:''}`;
+  }catch(e){$('#e').textContent=e.message}$('#send').disabled=false};
+ async function sheet(){const d=await api(`groups/${g.id}/day?date=${date}`);const n=d.students.filter(s=>s.present).length;
+  $('#sheet').innerHTML=d.students.length?`<p><b>${n} present, ${d.students.length-n} absent</b> on ${d.date}</p><table><tr><th>Student</th><th>Status</th><th>Time</th><th></th></tr>
+  ${d.students.map(s=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${s.present?'p':'a'}">${s.present?'Present':'Absent'}</span></td><td>${s.time?fmt(s.time)+(s.method==='teacher'?' (set by you)':''):''}</td>
+  <td><button class="ghost" data-s="${s.id}" data-p="${s.present?0:1}">Mark ${s.present?'absent':'present'}</button></td></tr>`).join('')}</table>`:'<p class="mute">No students have joined yet.</p>';
+  document.querySelectorAll('#sheet button').forEach(b=>b.onclick=async()=>{await api(`groups/${g.id}/override`,'POST',{studentId:b.dataset.s,present:b.dataset.p==='1',date});sheet()})}
+ (async()=>{try{const s=await api(`groups/${g.id}/schedule`);if(!s)return;$('#ae').checked=s.enabled;$('#at').value=s.time;$('#am').value=s.mode;$('#ar').value=s.radius;$('#amin').value=s.minutes;
+  document.querySelectorAll('.ad').forEach(c=>c.checked=s.days.includes(+c.value));$('#astat').textContent=s.enabled?'Active: code goes out automatically.':'Saved but switched off.'}catch{}})();
+ $('#asave').onclick=async()=>{$('#ae2').textContent='';try{let lat=null,lng=null;const mode=$('#am').value;
+  if(mode==='gps'){const p=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Location is blocked. Allow it in the browser, or use Wi-Fi mode.')),{enableHighAccuracy:true,timeout:10000}):no(new Error('This device cannot share location. Use Wi-Fi mode.')));lat=p.coords.latitude;lng=p.coords.longitude}
+  await api(`groups/${g.id}/schedule`,'POST',{enabled:$('#ae').checked,time:$('#at').value,mode,lat,lng,radius:$('#ar').value,minutes:$('#amin').value,days:[...document.querySelectorAll('.ad')].filter(c=>c.checked).map(c=>+c.value)});
+  $('#astat').textContent=$('#ae').checked?'Saved. Code goes out automatically.':'Saved but switched off.'}catch(e){$('#ae2').textContent=e.message}};
+ sheet();clearInterval(poll);poll=setInterval(sheet,5000);
+ es&&es.close();es=new EventSource('/api/events?token='+T);es.addEventListener('attendance',sheet)}
+
+/* ---------- Student ---------- */
+async function studentHome(){
+ $('#app').innerHTML=head('Your classes')+`<div class="card"><div class="row"><input id="jc" placeholder="Join code from your teacher"><button id="jn">Join group</button></div><div class="err" id="e"></div></div>
+ <div class="mute" id="loc">Checking location sharing...</div><div id="codes"></div><h2>Your groups</h2><div id="gl"></div>`;
+ $('#jn').onclick=async()=>{try{await api('groups/join','POST',{joinCode:$('#jc').value});$('#jc').value='';$('#e').textContent='';list()}catch(e){$('#e').textContent=e.message}};
+ const list=async()=>{const g=await api('groups');$('#gl').innerHTML=g.length?g.map(x=>`<div class="card">${esc(x.name)}</div>`).join(''):'<p class="mute">You have not joined a group yet.</p>'};list();
+ // keep the teacher able to see you are in the room: report location while this page is open
+ const beat=()=>api('heartbeat','POST',pos||{}).catch(()=>{});
+ if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};$('#loc').textContent='Location shared. Keep this page open during class.'},
+  ()=>{$('#loc').textContent='Location is off. On Wi-Fi mode you still receive codes; in distance mode you will not.'},{enableHighAccuracy:true,maximumAge:10000});
+ else $('#loc').textContent='Keep this page open during class.';
+ beat();clearInterval(hb);hb=setInterval(beat,10000);
+ const show=c=>{const id='c'+c.groupId;let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;$('#codes').prepend(el)}
+  el.className='codebox';el.innerHTML=`<div>${esc(c.groupName)}: your attendance code</div><b>${c.code}</b><div class="row" style="justify-content:center;margin-top:10px"><input class="in" placeholder="Type the code" inputmode="numeric" maxlength="6" style="max-width:150px;text-align:center"><button class="mk">Mark me present</button></div><div class="mute m">Expires at ${fmt(c.expiresAt)}</div>`;
+  el.querySelector('.mk').onclick=async()=>{try{await api(`groups/${c.groupId}/mark`,'POST',{code:el.querySelector('.in').value});el.innerHTML=`<div>${esc(c.groupName)}</div><b style="font-size:30px">You are marked present</b>`}catch(e){el.querySelector('.m').textContent=e.message}}};
+ (await api('pending')).forEach(show);
+ es&&es.close();es=new EventSource('/api/events?token='+T);es.addEventListener('code',e=>show(JSON.parse(e.data)))}
+start();
+</script></body></html>
