@@ -1,114 +1,1278 @@
-<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Class Attendance</title>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Smart Attendance System</title>
+
 <style>
-:root{--bg:#f1f3ee;--ink:#1c2822;--mute:#5d6a63;--line:#cfd6cc;--card:#fbfcfa;--ok:#1f6f54;--bad:#b4471a;--chalk:#f4d35e}
-@media(prefers-color-scheme:dark){:root{--bg:#141b17;--ink:#e8eee9;--mute:#9aa8a0;--line:#2c3932;--card:#1b2420;--ok:#5fc9a0;--bad:#f08a5d}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Trebuchet MS",system-ui,sans-serif}
-main{max-width:760px;margin:0 auto;padding:20px 16px 60px}
-h1{font:700 26px Georgia,serif;margin:0}h2{font:700 19px Georgia,serif;margin:28px 0 10px}
-header{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:12px 0}
-input,select,button{font:inherit;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-button{cursor:pointer;background:var(--ok);color:#fff;border:0;font-weight:600}button.ghost{background:none;color:var(--ink);border:1px solid var(--line)}
-button.big{padding:13px 20px;font-size:17px}button:disabled{opacity:.5}
-:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
-.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>input{flex:1;min-width:140px}
-.mute{color:var(--mute);font-size:14px}.err{color:var(--bad);min-height:1.4em}
-table{width:100%;border-collapse:collapse}td,th{padding:9px 6px;border-bottom:1px solid var(--line);text-align:left}
-.pill{padding:2px 10px;border-radius:99px;font-size:14px;font-weight:600}.p{background:var(--ok);color:#fff}.a{border:1px solid var(--bad);color:var(--bad)}
-.codebox{background:var(--ink);color:var(--bg);border-radius:12px;padding:18px;text-align:center;margin:12px 0}
-.codebox b{display:block;font:700 44px/1.1 "Courier New",monospace;letter-spacing:.18em;color:var(--chalk)}
-.grp{cursor:pointer}.grp:hover{border-color:var(--ok)}
-</style></head><body><main id="app"></main>
+:root {
+  --bg:#f1f4f2;
+  --card:#fff;
+  --text:#17251e;
+  --muted:#64736a;
+  --line:#d9e2dc;
+  --green:#16734d;
+  --red:#bd3c35;
+  --yellow:#fff0c2;
+}
+* { box-sizing:border-box; }
+body {
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font:15px/1.5 Arial,sans-serif;
+}
+main {
+  max-width:1050px;
+  margin:auto;
+  padding:20px 15px 60px;
+}
+h1 { font-size:26px; margin:0; }
+h2 { font-size:19px; margin:25px 0 10px; }
+h3 { font-size:16px; }
+header {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:20px;
+}
+.card {
+  background:var(--card);
+  border:1px solid var(--line);
+  border-radius:12px;
+  padding:17px;
+  margin:12px 0;
+}
+input,select,textarea,button {
+  font:inherit;
+  padding:10px 12px;
+  border-radius:7px;
+  border:1px solid var(--line);
+}
+input,select,textarea {
+  background:white;
+  color:#17251e;
+  max-width:100%;
+}
+button {
+  background:var(--green);
+  color:white;
+  border:0;
+  cursor:pointer;
+  font-weight:600;
+}
+button:disabled { opacity:.5; cursor:not-allowed; }
+button.secondary {
+  background:white;
+  color:var(--text);
+  border:1px solid var(--line);
+}
+button.danger { background:var(--red); }
+button.large { padding:13px 18px; font-size:16px; }
+.row {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:10px;
+}
+.row > input { flex:1; min-width:150px; }
+.field {
+  display:flex;
+  flex-direction:column;
+  gap:5px;
+  margin:5px 0;
+}
+.field input,.field select { width:100%; }
+.muted { color:var(--muted); font-size:13px; }
+.error { color:var(--red); min-height:22px; }
+.success { color:var(--green); }
+.group { cursor:pointer; }
+.group:hover { border-color:var(--green); }
+.badge {
+  display:inline-block;
+  border-radius:20px;
+  padding:3px 10px;
+  font-size:12px;
+  font-weight:bold;
+}
+.present { background:#d9f3e4; color:#14633e; }
+.absent { background:#ffe3df; color:#a12c25; }
+.codebox {
+  background:#17251e;
+  color:white;
+  padding:20px;
+  border-radius:12px;
+  text-align:center;
+  margin:12px 0;
+}
+.codebox strong {
+  display:block;
+  font-size:42px;
+  letter-spacing:7px;
+  color:#ffe08a;
+}
+table { width:100%; border-collapse:collapse; }
+th,td {
+  text-align:left;
+  padding:10px 7px;
+  border-bottom:1px solid var(--line);
+}
+textarea { width:100%; min-height:100px; }
+.notice {
+  background:var(--yellow);
+  padding:12px;
+  border-radius:8px;
+  margin:10px 0;
+  color:#604800;
+}
+@media(max-width:600px) {
+  main { padding:14px 10px 40px; }
+  header { align-items:flex-start; }
+  table { font-size:13px; }
+  th,td { padding:7px 4px; }
+}
+</style>
+</head>
+
+<body>
+<main id="app"></main>
+
 <script>
-const $=s=>document.querySelector(s);let T=localStorage.tok,U=null,es=null,hb=null,pos=null,cur=null,poll=null;
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-async function api(p,m='GET',b){const r=await fetch('/api/'+p,{method:m,headers:{'Content-Type':'application/json',Authorization:'Bearer '+T},body:b?JSON.stringify(b):undefined});
- const d=await r.json();if(!r.ok)throw new Error(d.error||'Something went wrong');return d}
-const fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
-const out=()=>{localStorage.removeItem('tok');T=null;U=null;es&&es.close();clearInterval(hb);clearInterval(poll);start()};
+/* =====================================================
+   SMART ATTENDANCE SYSTEM
+   Frontend for the updated server.js
+===================================================== */
 
-async function start(){ try{U=await api('me')}catch{return authView()} U.role==='teacher'?teacherHome():studentHome() }
+const $ = selector => document.querySelector(selector);
 
-function authView(){let mode='login';
- const draw=()=>{$('#app').innerHTML=`<h1>Class Attendance</h1><p class="mute">Teachers send a code to students who are in the room. Students use it to mark themselves present.</p>
- <div class="card"><div class="row"><input id="n" placeholder="Your name" autocomplete="username"><input id="p" type="password" placeholder="Password (4+ characters)" autocomplete="current-password"></div>
- ${mode==='register'?`<div class="row" style="margin-top:8px"><label><input type="radio" name="r" value="teacher"> I am a teacher</label><label><input type="radio" name="r" value="student" checked> I am a student</label></div>`:''}
- <div class="row" style="margin-top:12px"><button id="go">${mode==='login'?'Log in':'Create account'}</button><button class="ghost" id="sw">${mode==='login'?'Create an account':'I already have an account'}</button></div><div class="err" id="e"></div></div>`;
- $('#sw').onclick=()=>{mode=mode==='login'?'register':'login';draw()};
- $('#go').onclick=async()=>{try{const role=(document.querySelector('input[name=r]:checked')||{}).value;
-  const d=await api(mode,'POST',{name:$('#n').value,password:$('#p').value,role});T=d.token;localStorage.tok=T;start()}catch(e){$('#e').textContent=e.message}}};draw()}
+let token = localStorage.getItem("tok");
+let currentUser = null;
+let eventSource = null;
+let heartbeatTimer = null;
+let refreshTimer = null;
+let gpsPosition = null;
+let bleData = null;
+let bleScan = null;
+let currentGroup = null;
+let currentDate = "";
 
-const head=t=>`<header><h1>${t}</h1><div class="row"><span class="mute">${esc(U.name)} (${U.role})</span><button class="ghost" onclick="out()">Log out</button></div></header>`;
+const app = $("#app");
 
-/* ---------- Teacher ---------- */
-async function teacherHome(){clearInterval(poll);cur=null;es&&es.close();
- const gs=await api('groups');
- $('#app').innerHTML=head('Your groups')+`<div class="card"><div class="row"><input id="gn" placeholder="New group name, e.g. Physics 10-B"><button id="mk">Create group</button></div><div class="err" id="e"></div></div>
- ${gs.length?gs.map(g=>`<div class="card grp" data-id="${g.id}" tabindex="0"><b>${esc(g.name)}</b><div class="mute">${g.students} student${g.students==1?'':'s'} joined. Join code: <b>${g.joinCode}</b></div></div>`).join(''):'<p class="mute">No groups yet. Create one, then give students its join code.</p>'}`;
- $('#mk').onclick=async()=>{try{await api('groups','POST',{name:$('#gn').value});teacherHome()}catch(e){$('#e').textContent=e.message}};
- document.querySelectorAll('.grp').forEach(el=>{el.onclick=()=>teacherGroup(gs.find(g=>g.id===el.dataset.id));el.onkeydown=e=>e.key==='Enter'&&el.click()})}
+const escapeHTML = value =>
+  String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#39;"
+  })[char]);
 
-function teacherGroup(g){cur=g;let date=new Date().toLocaleDateString('en-CA');
- $('#app').innerHTML=head(esc(g.name))+`<button class="ghost" onclick="teacherHome()">Back to groups</button>
- <div class="card"><div class="mute">Students join with code <b style="font-size:20px;color:var(--ink)">${g.joinCode}</b></div></div>
- <h2>Send attendance code</h2><div class="card">
- <div class="row"><label>Who counts as in class?
-  <select id="mode"><option value="gps">Within distance of my location</option><option value="wifi">On the same Wi-Fi as me</option></select></label>
-  <label id="rl">Distance <input id="rad" type="number" value="100" min="10" max="1000" style="width:90px"> m</label>
-  <label>Valid for <input id="min" type="number" value="2" min="1" max="15" style="width:70px"> min</label></div>
- <div class="row" style="margin-top:12px"><button class="big" id="send">Send code to students in class</button></div>
- <div class="err" id="e"></div><div id="res"></div></div>
- <h2>Automatic sending</h2><div class="card">
- <label><input type="checkbox" id="ae"> Send the code automatically every class</label>
- <div class="row" style="margin-top:10px"><label>Time <input type="time" id="at" value="09:00"></label>
-  <label>Check <select id="am"><option value="gps">Distance from this classroom</option><option value="wifi">Same Wi-Fi as this device</option></select></label>
-  <label>Radius <input id="ar" type="number" value="100" style="width:80px"> m</label>
-  <label>Valid <input id="amin" type="number" value="2" style="width:60px"> min</label></div>
- <div class="row" style="margin-top:10px">${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((n,i)=>`<label><input type="checkbox" class="ad" value="${i}" ${i>0&&i<6?'checked':''}> ${n}</label>`).join('')}</div>
- <p class="mute">Be in the classroom with this device when you press Save: that spot (or its Wi-Fi) becomes the classroom. Keep the server running.</p>
- <button id="asave">Save automatic schedule</button> <span class="mute" id="astat"></span><div class="err" id="ae2"></div></div>
- <h2>Attendance for <input type="date" id="dt" value="${date}"></h2><div class="card" id="sheet"></div>`;
- $('#mode').onchange=()=>$('#rl').style.display=$('#mode').value==='gps'?'':'none';
- $('#dt').onchange=()=>{date=$('#dt').value;sheet()};
- $('#send').onclick=async()=>{$('#e').textContent='';$('#send').disabled=true;
-  try{let lat=null,lng=null;const mode=$('#mode').value;
-   if(mode==='gps'){const p=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Location is blocked. Allow it in the browser, or use Wi-Fi mode.')),{enableHighAccuracy:true,timeout:10000}):no(new Error('This device cannot share location. Use Wi-Fi mode.')));lat=p.coords.latitude;lng=p.coords.longitude}
-   const r=await api(`groups/${g.id}/send-code`,'POST',{mode,lat,lng,radius:$('#rad').value,minutes:$('#min').value});
-   $('#res').innerHTML=`<p><b>Code sent to ${r.sent.length} student${r.sent.length==1?'':'s'}</b> (valid until ${fmt(r.expiresAt)}): ${r.sent.map(esc).join(', ')||'none'}</p>
-    ${r.skipped.length?`<p class="mute">Not sent:</p><ul class="mute">${r.skipped.map(s=>`<li>${esc(s.name)}: ${esc(s.reason)}</li>`).join('')}</ul>`:''}`;
-  }catch(e){$('#e').textContent=e.message}$('#send').disabled=false};
- async function sheet(){const d=await api(`groups/${g.id}/day?date=${date}`);const n=d.students.filter(s=>s.present).length;
-  $('#sheet').innerHTML=d.students.length?`<p><b>${n} present, ${d.students.length-n} absent</b> on ${d.date}</p><table><tr><th>Student</th><th>Status</th><th>Time</th><th></th></tr>
-  ${d.students.map(s=>`<tr><td>${esc(s.name)}</td><td><span class="pill ${s.present?'p':'a'}">${s.present?'Present':'Absent'}</span></td><td>${s.time?fmt(s.time)+(s.method==='teacher'?' (set by you)':''):''}</td>
-  <td><button class="ghost" data-s="${s.id}" data-p="${s.present?0:1}">Mark ${s.present?'absent':'present'}</button></td></tr>`).join('')}</table>`:'<p class="mute">No students have joined yet.</p>';
-  document.querySelectorAll('#sheet button').forEach(b=>b.onclick=async()=>{await api(`groups/${g.id}/override`,'POST',{studentId:b.dataset.s,present:b.dataset.p==='1',date});sheet()})}
- (async()=>{try{const s=await api(`groups/${g.id}/schedule`);if(!s)return;$('#ae').checked=s.enabled;$('#at').value=s.time;$('#am').value=s.mode;$('#ar').value=s.radius;$('#amin').value=s.minutes;
-  document.querySelectorAll('.ad').forEach(c=>c.checked=s.days.includes(+c.value));$('#astat').textContent=s.enabled?'Active: code goes out automatically.':'Saved but switched off.'}catch{}})();
- $('#asave').onclick=async()=>{$('#ae2').textContent='';try{let lat=null,lng=null;const mode=$('#am').value;
-  if(mode==='gps'){const p=await new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(ok,()=>no(new Error('Location is blocked. Allow it in the browser, or use Wi-Fi mode.')),{enableHighAccuracy:true,timeout:10000}):no(new Error('This device cannot share location. Use Wi-Fi mode.')));lat=p.coords.latitude;lng=p.coords.longitude}
-  await api(`groups/${g.id}/schedule`,'POST',{enabled:$('#ae').checked,time:$('#at').value,mode,lat,lng,radius:$('#ar').value,minutes:$('#amin').value,days:[...document.querySelectorAll('.ad')].filter(c=>c.checked).map(c=>+c.value)});
-  $('#astat').textContent=$('#ae').checked?'Saved. Code goes out automatically.':'Saved but switched off.'}catch(e){$('#ae2').textContent=e.message}};
- sheet();clearInterval(poll);poll=setInterval(sheet,5000);
- es&&es.close();es=new EventSource('/api/events?token='+T);es.addEventListener('attendance',sheet)}
+const timeText = timestamp =>
+  timestamp ? new Date(timestamp).toLocaleTimeString([], {
+    hour:"2-digit",
+    minute:"2-digit",
+    second:"2-digit"
+  }) : "";
 
-/* ---------- Student ---------- */
-async function studentHome(){
- $('#app').innerHTML=head('Your classes')+`<div class="card"><div class="row"><input id="jc" placeholder="Join code from your teacher"><button id="jn">Join group</button></div><div class="err" id="e"></div></div>
- <div class="mute" id="loc">Checking location sharing...</div><div id="codes"></div><h2>Your groups</h2><div id="gl"></div>`;
- $('#jn').onclick=async()=>{try{await api('groups/join','POST',{joinCode:$('#jc').value});$('#jc').value='';$('#e').textContent='';list()}catch(e){$('#e').textContent=e.message}};
- const list=async()=>{const g=await api('groups');$('#gl').innerHTML=g.length?g.map(x=>`<div class="card">${esc(x.name)}</div>`).join(''):'<p class="mute">You have not joined a group yet.</p>'};list();
- // keep the teacher able to see you are in the room: report location while this page is open
- const beat=()=>api('heartbeat','POST',pos||{}).catch(()=>{});
- if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{pos={lat:p.coords.latitude,lng:p.coords.longitude};$('#loc').textContent='Location shared. Keep this page open during class.'},
-  ()=>{$('#loc').textContent='Location is off. On Wi-Fi mode you still receive codes; in distance mode you will not.'},{enableHighAccuracy:true,maximumAge:10000});
- else $('#loc').textContent='Keep this page open during class.';
- beat();clearInterval(hb);hb=setInterval(beat,10000);
- const show=c=>{const id='c'+c.groupId;let el=document.getElementById(id);if(!el){el=document.createElement('div');el.id=id;$('#codes').prepend(el)}
-  el.className='codebox';el.innerHTML=`<div>${esc(c.groupName)}: your attendance code</div><b>${c.code}</b><div class="row" style="justify-content:center;margin-top:10px"><input class="in" placeholder="Type the code" inputmode="numeric" maxlength="6" style="max-width:150px;text-align:center"><button class="mk">Mark me present</button></div><div class="mute m">Expires at ${fmt(c.expiresAt)}</div>`;
-  el.querySelector('.mk').onclick=async()=>{try{await api(`groups/${c.groupId}/mark`,'POST',{code:el.querySelector('.in').value});el.innerHTML=`<div>${esc(c.groupName)}</div><b style="font-size:30px">You are marked present</b>`}catch(e){el.querySelector('.m').textContent=e.message}}};
- (await api('pending')).forEach(show);
- es&&es.close();es=new EventSource('/api/events?token='+T);es.addEventListener('code',e=>show(JSON.parse(e.data)))}
+const dateText = () => {
+  const d = new Date();
+  return [
+    d.getFullYear(),
+    String(d.getMonth()+1).padStart(2,"0"),
+    String(d.getDate()).padStart(2,"0")
+  ].join("-");
+};
+
+async function api(endpoint, method="GET", body) {
+  const response = await fetch("/api/" + endpoint, {
+    method,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + (token || "")
+    },
+    body:body === undefined ? undefined : JSON.stringify(body)
+  });
+
+  let data = {};
+  try { data = await response.json(); } catch {}
+
+  if (!response.ok) {
+    if (response.status === 401) {
+      logout();
+    }
+    throw new Error(data.error || "Request failed");
+  }
+
+  return data;
+}
+
+function stopBackgroundTasks() {
+  if (eventSource) eventSource.close();
+  eventSource = null;
+
+  clearInterval(heartbeatTimer);
+  clearInterval(refreshTimer);
+
+  heartbeatTimer = null;
+  refreshTimer = null;
+
+  if (bleScan) {
+    try { bleScan.stop(); } catch {}
+  }
+  bleScan = null;
+}
+
+function logout() {
+  stopBackgroundTasks();
+  localStorage.removeItem("tok");
+  token = null;
+  currentUser = null;
+  start();
+}
+
+function connectEvents(eventName, callback) {
+  if (eventSource) eventSource.close();
+
+  eventSource = new EventSource(
+    "/api/events?token=" + encodeURIComponent(token)
+  );
+
+  eventSource.addEventListener(eventName, event => {
+    try {
+      callback(JSON.parse(event.data));
+    } catch (error) {
+      console.error(error);
+    }
+  });
+}
+
+/* =====================================================
+   LOGIN AND REGISTRATION
+===================================================== */
+
+function authView() {
+  let mode = "login";
+
+  function render() {
+    app.innerHTML = `
+      <h1>Smart Attendance System</h1>
+      <p class="muted">
+        A classroom attendance system for teachers and students.
+      </p>
+
+      <div class="card">
+        <h2>${mode === "login" ? "Login" : "Create Account"}</h2>
+
+        <div class="field">
+          <label>Your name</label>
+          <input id="name" placeholder="Enter your name">
+        </div>
+
+        <div class="field">
+          <label>Password</label>
+          <input id="password" type="password"
+            placeholder="Minimum 4 characters">
+        </div>
+
+        ${mode === "register" ? `
+          <div class="field">
+            <label>Account type</label>
+            <select id="role">
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+          </div>
+        ` : ""}
+
+        <div class="row">
+          <button id="submit">
+            ${mode === "login" ? "Login" : "Register"}
+          </button>
+
+          <button class="secondary" id="switch">
+            ${mode === "login" ? "Create account" : "Already registered? Login"}
+          </button>
+        </div>
+
+        <p class="error" id="authError"></p>
+      </div>
+    `;
+
+    $("#switch").onclick = () => {
+      mode = mode === "login" ? "register" : "login";
+      render();
+    };
+
+    $("#submit").onclick = async () => {
+      const name = $("#name").value.trim();
+      const password = $("#password").value;
+
+      try {
+        const body = {
+          name,
+          password
+        };
+
+        if (mode === "register") {
+          body.role = $("#role").value;
+        }
+
+        const result = await api(
+          mode,
+          "POST",
+          body
+        );
+
+        token = result.token;
+        localStorage.setItem("tok", token);
+
+        await start();
+
+      } catch (error) {
+        $("#authError").textContent = error.message;
+      }
+    };
+  }
+
+  render();
+}
+
+/* =====================================================
+   APPLICATION START
+===================================================== */
+
+async function start() {
+  stopBackgroundTasks();
+
+  if (!token) {
+    authView();
+    return;
+  }
+
+  try {
+    currentUser = await api("me");
+
+    if (currentUser.role === "teacher") {
+      await teacherHome();
+    } else {
+      await studentHome();
+    }
+
+  } catch (error) {
+    console.error(error);
+    token = null;
+    localStorage.removeItem("tok");
+    authView();
+  }
+}
+
+function header(title) {
+  return `
+    <header>
+      <div>
+        <h1>${escapeHTML(title)}</h1>
+        <span class="muted">
+          Smart Attendance System
+        </span>
+      </div>
+
+      <div class="row">
+        <span class="muted">
+          ${escapeHTML(currentUser.name)}
+          (${escapeHTML(currentUser.role)})
+        </span>
+        <button class="secondary" id="logout">Logout</button>
+      </div>
+    </header>
+  `;
+}
+
+function activateLogout() {
+  const button = $("#logout");
+  if (button) button.onclick = logout;
+}
+
+/* =====================================================
+   TEACHER DASHBOARD
+===================================================== */
+
+async function teacherHome() {
+  stopBackgroundTasks();
+
+  const groups = await api("groups");
+
+  app.innerHTML = header("Teacher Dashboard") + `
+    <div class="card">
+      <h2>Create a class group</h2>
+
+      <div class="row">
+        <input id="groupName"
+          placeholder="Example: Computer Science - Section A">
+        <button id="createGroup">Create Group</button>
+      </div>
+
+      <p class="error" id="groupError"></p>
+    </div>
+
+    <h2>Your groups</h2>
+
+    <div id="groupList">
+      ${groups.length ? groups.map(group => `
+        <div class="card group" data-id="${escapeHTML(group.id)}">
+          <h3>${escapeHTML(group.name)}</h3>
+          <p class="muted">
+            Students: ${group.students}
+          </p>
+          <p>
+            Joining code:
+            <strong>${escapeHTML(group.joinCode)}</strong>
+          </p>
+          <button class="secondary">Open Dashboard</button>
+        </div>
+      `).join("") : `
+        <p class="muted">You have not created any groups.</p>
+      `}
+    </div>
+  `;
+
+  activateLogout();
+
+  $("#createGroup").onclick = async () => {
+    try {
+      const name = $("#groupName").value.trim();
+      if (!name) throw new Error("Enter a group name.");
+
+      await api("groups", "POST", {name});
+      await teacherHome();
+
+    } catch (error) {
+      $("#groupError").textContent = error.message;
+    }
+  };
+
+  document.querySelectorAll(".group").forEach(element => {
+    element.onclick = () => {
+      const group = groups.find(
+        item => item.id === element.dataset.id
+      );
+      if (group) teacherGroup(group);
+    };
+  });
+}
+
+/* =====================================================
+   TEACHER GROUP DASHBOARD
+===================================================== */
+
+async function teacherGroup(group) {
+  stopBackgroundTasks();
+  currentGroup = group;
+  currentDate = dateText();
+
+  app.innerHTML = header(group.name) + `
+    <button class="secondary" id="back">← Back to groups</button>
+
+    <div class="card">
+      <h2>Class joining code</h2>
+      <h3>${escapeHTML(group.joinCode)}</h3>
+      <p class="muted">
+        Give this code to your students.
+        They also need their personal PIN from the roster.
+      </p>
+    </div>
+
+    <h2>Student roster</h2>
+    <div class="card">
+      <p class="muted">
+        Enter one student name per line. The system generates
+        a personal PIN for each student.
+      </p>
+
+      <textarea id="rosterNames"
+        placeholder="Student One&#10;Student Two&#10;Student Three"></textarea>
+
+      <div class="row">
+        <button id="addStudents">Add Students</button>
+        <button class="secondary" id="loadRoster">Refresh Roster</button>
+      </div>
+
+      <div id="rosterResult"></div>
+      <p class="error" id="rosterError"></p>
+    </div>
+
+    <h2>Control student joining</h2>
+    <div class="card">
+      <div class="row">
+        <label>
+          Joining window (minutes)
+          <input id="joinMinutes" type="number"
+            value="10" min="0" max="120" style="width:90px">
+        </label>
+        <button id="openJoining">Save Joining Window</button>
+      </div>
+      <p class="muted">
+        Set 0 to close joining. Maximum 120 minutes.
+      </p>
+      <p id="joinStatus" class="muted"></p>
+    </div>
+
+    <h2>Send attendance code</h2>
+    <div class="card">
+
+      <div class="field">
+        <label>Proximity verification mode</label>
+        <select id="mode">
+          <option value="gps">GPS location</option>
+          <option value="wifi">Same Wi-Fi network</option>
+          <option value="ble">Bluetooth beacon</option>
+          <option value="both">GPS + Bluetooth</option>
+        </select>
+      </div>
+
+      <div class="row">
+        <label id="radiusLabel">
+          Allowed radius (metres)
+          <input id="radius" type="number"
+            value="2" min="1" max="1000" style="width:90px">
+        </label>
+
+        <label>
+          Code expiry (minutes)
+          <input id="minutes" type="number"
+            value="1" min="1" max="15" style="width:90px">
+        </label>
+      </div>
+
+      <div class="notice">
+        GPS is not reliable for exact 1–2 metre indoor boundaries.
+        Bluetooth signal strength is also approximate.
+      </div>
+
+      <button class="large" id="sendCode">
+        Send Attendance Code
+      </button>
+
+      <p class="error" id="sendError"></p>
+      <div id="sendResult"></div>
+    </div>
+
+    <h2>Automatic attendance schedule</h2>
+    <div class="card">
+
+      <label>
+        <input type="checkbox" id="scheduleEnabled">
+        Enable automatic attendance
+      </label>
+
+      <div class="row">
+        <label>
+          Class time
+          <input type="time" id="scheduleTime" value="09:00">
+        </label>
+
+        <label>
+          Mode
+          <select id="scheduleMode">
+            <option value="gps">GPS</option>
+            <option value="wifi">Wi-Fi</option>
+            <option value="ble">Bluetooth</option>
+            <option value="both">GPS + Bluetooth</option>
+          </select>
+        </label>
+
+        <label>
+          Radius
+          <input type="number" id="scheduleRadius"
+            value="2" min="1" max="1000" style="width:80px">
+        </label>
+
+        <label>
+          Valid minutes
+          <input type="number" id="scheduleMinutes"
+            value="1" min="1" max="15" style="width:80px">
+        </label>
+      </div>
+
+      <p>Select class days:</p>
+
+      <div class="row">
+        ${["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"]
+          .map((day,index) => `
+            <label>
+              <input class="scheduleDay" type="checkbox"
+                value="${index}" ${index >= 1 && index <= 5 ? "checked" : ""}>
+              ${day}
+            </label>
+          `).join("")}
+      </div>
+
+      <p class="muted">
+        The automatic schedule uses the server's local time.
+        Keep your server running.
+      </p>
+
+      <button id="saveSchedule">Save Schedule</button>
+      <p id="scheduleStatus" class="muted"></p>
+      <p id="scheduleError" class="error"></p>
+    </div>
+
+    <h2>Attendance report</h2>
+    <div class="card">
+      <label>
+        Select date
+        <input type="date" id="attendanceDate"
+          value="${currentDate}">
+      </label>
+      <div id="attendanceSheet">Loading...</div>
+    </div>
+  `;
+
+  activateLogout();
+
+  $("#back").onclick = teacherHome;
+
+  $("#mode").onchange = () => {
+    $("#radiusLabel").style.display =
+      $("#mode").value === "wifi" ? "none" : "block";
+  };
+
+  $("#addStudents").onclick = async () => {
+    try {
+      const names = $("#rosterNames").value.trim();
+      if (!names) throw new Error("Enter student names.");
+
+      const result = await api(
+        `groups/${group.id}/roster`,
+        "POST",
+        {names}
+      );
+
+      $("#rosterNames").value = "";
+      showRoster(result);
+
+    } catch (error) {
+      $("#rosterError").textContent = error.message;
+    }
+  };
+
+  $("#loadRoster").onclick = loadRoster;
+
+  async function loadRoster() {
+    try {
+      const result = await api(`groups/${group.id}/roster`);
+      showRoster(result);
+    } catch (error) {
+      $("#rosterError").textContent = error.message;
+    }
+  }
+
+  function showRoster(entries) {
+    $("#rosterResult").innerHTML = entries.length ? `
+      <table>
+        <tr>
+          <th>Student</th>
+          <th>Personal PIN</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+
+        ${entries.map(entry => `
+          <tr>
+            <td>${escapeHTML(entry.name)}</td>
+            <td><strong>${escapeHTML(entry.pin)}</strong></td>
+            <td>
+              ${entry.joined ? "Joined" : "Not joined"}
+            </td>
+            <td>
+              <button class="danger removeStudent"
+                data-id="${escapeHTML(entry.id)}">
+                Remove
+              </button>
+            </td>
+          </tr>
+        `).join("")}
+      </table>
+    ` : `<p class="muted">No students in roster.</p>`;
+
+    document.querySelectorAll(".removeStudent").forEach(button => {
+      button.onclick = async () => {
+        if (!confirm("Remove this student from the roster?")) return;
+
+        try {
+          await api(
+            `groups/${group.id}/roster/remove`,
+            "POST",
+            {entryId:button.dataset.id}
+          );
+          loadRoster();
+        } catch (error) {
+          $("#rosterError").textContent = error.message;
+        }
+      };
+    });
+  }
+
+  $("#openJoining").onclick = async () => {
+    try {
+      const minutes = Number($("#joinMinutes").value);
+
+      const result = await api(
+        `groups/${group.id}/join-window`,
+        "POST",
+        {minutes}
+      );
+
+      $("#joinStatus").textContent =
+        result.joinOpenUntil
+          ? "Joining is open until " + new Date(result.joinOpenUntil).toLocaleTimeString()
+          : "Joining is closed.";
+
+    } catch (error) {
+      $("#joinStatus").textContent = error.message;
+    }
+  };
+
+  /* Get teacher's current GPS location when needed */
+  async function getGPS() {
+    if (!navigator.geolocation) {
+      throw new Error("This browser does not support GPS.");
+    }
+
+    return new Promise((resolve,reject) => {
+      navigator.geolocation.getCurrentPosition(
+        position => resolve({
+          lat:position.coords.latitude,
+          lng:position.coords.longitude
+        }),
+        () => reject(new Error(
+          "Location permission denied. Allow location access."
+        )),
+        {
+          enableHighAccuracy:true,
+          timeout:15000,
+          maximumAge:0
+        }
+      );
+    });
+  }
+
+  $("#sendCode").onclick = async () => {
+    const button = $("#sendCode");
+    button.disabled = true;
+    $("#sendError").textContent = "";
+    $("#sendResult").innerHTML = "";
+
+    try {
+      const mode = $("#mode").value;
+      let location = {lat:null,lng:null};
+
+      if (mode === "gps" || mode === "both") {
+        location = await getGPS();
+      }
+
+      const result = await api(
+        `groups/${group.id}/send-code`,
+        "POST",
+        {
+          mode,
+          ...location,
+          radius:Number($("#radius").value),
+          minutes:Number($("#minutes").value)
+        }
+      );
+
+      $("#sendResult").innerHTML = `
+        <p class="success">
+          Attendance round created.
+          Codes sent to ${result.sent.length} student(s).
+        </p>
+
+        <p>
+          Expiry: <strong>${timeText(result.expiresAt)}</strong>
+        </p>
+
+        <p>Students receiving codes:</p>
+        <ul>
+          ${result.sent.map(name => `<li>${escapeHTML(name)}</li>`).join("")}
+        </ul>
+
+        ${result.skipped.length ? `
+          <h3>Students not receiving a code</h3>
+          <ul>
+            ${result.skipped.map(item => `
+              <li>
+                ${escapeHTML(item.name)}:
+                ${escapeHTML(item.reason)}
+              </li>
+            `).join("")}
+          </ul>
+        ` : ""}
+      `;
+
+    } catch (error) {
+      $("#sendError").textContent = error.message;
+    }
+
+    button.disabled = false;
+  };
+
+  /* Automatic schedule */
+  async function loadSchedule() {
+    try {
+      const schedule = await api(`groups/${group.id}/schedule`);
+      if (!schedule) return;
+
+      $("#scheduleEnabled").checked = schedule.enabled;
+      $("#scheduleTime").value = schedule.time;
+      $("#scheduleMode").value = schedule.mode;
+      $("#scheduleRadius").value = schedule.radius;
+      $("#scheduleMinutes").value = schedule.minutes;
+
+      document.querySelectorAll(".scheduleDay").forEach(box => {
+        box.checked = schedule.days.includes(Number(box.value));
+      });
+
+      $("#scheduleStatus").textContent =
+        schedule.enabled ? "Schedule is active." : "Schedule is saved but disabled.";
+
+    } catch (error) {
+      $("#scheduleError").textContent = error.message;
+    }
+  }
+
+  $("#saveSchedule").onclick = async () => {
+    try {
+      const mode = $("#scheduleMode").value;
+      let location = {lat:null,lng:null};
+
+      if (mode === "gps" || mode === "both") {
+        location = await getGPS();
+      }
+
+      const days = [...document.querySelectorAll(".scheduleDay")]
+        .filter(box => box.checked)
+        .map(box => Number(box.value));
+
+      await api(
+        `groups/${group.id}/schedule`,
+        "POST",
+        {
+          enabled:$("#scheduleEnabled").checked,
+          time:$("#scheduleTime").value,
+          mode,
+          ...location,
+          radius:Number($("#scheduleRadius").value),
+          minutes:Number($("#scheduleMinutes").value),
+          days
+        }
+      );
+
+      $("#scheduleStatus").textContent = "Schedule saved successfully.";
+
+    } catch (error) {
+      $("#scheduleError").textContent = error.message;
+    }
+  };
+
+  /* Attendance sheet */
+  async function loadAttendance() {
+    try {
+      const date = $("#attendanceDate").value;
+      const result = await api(
+        `groups/${group.id}/day?date=${encodeURIComponent(date)}`
+      );
+
+      const students = result.students;
+      const present = students.filter(student => student.present).length;
+
+      $("#attendanceSheet").innerHTML = students.length ? `
+        <p>
+          <strong>${present}</strong> present /
+          <strong>${students.length-present}</strong> absent
+        </p>
+
+        <table>
+          <tr>
+            <th>Student</th>
+            <th>Status</th>
+            <th>Time</th>
+            <th>Action</th>
+          </tr>
+
+          ${students.map(student => `
+            <tr>
+              <td>${escapeHTML(student.name)}</td>
+              <td>
+                <span class="badge ${student.present ? "present" : "absent"}">
+                  ${student.present ? "Present" : "Absent"}
+                </span>
+              </td>
+              <td>${student.time ? timeText(student.time) : "-"}</td>
+              <td>
+                <button class="secondary attendanceToggle"
+                  data-id="${escapeHTML(student.id)}"
+                  data-present="${student.present ? "1" : "0"}">
+                  Mark ${student.present ? "Absent" : "Present"}
+                </button>
+              </td>
+            </tr>
+          `).join("")}
+        </table>
+      ` : `<p class="muted">No students have joined this group.</p>`;
+
+      document.querySelectorAll(".attendanceToggle").forEach(button => {
+        button.onclick = async () => {
+          try {
+            await api(
+              `groups/${group.id}/override`,
+              "POST",
+              {
+                studentId:button.dataset.id,
+                present:button.dataset.present !== "1",
+                date
+              }
+            );
+            loadAttendance();
+          } catch (error) {
+            alert(error.message);
+          }
+        };
+      });
+
+    } catch (error) {
+      $("#attendanceSheet").textContent = error.message;
+    }
+  }
+
+  $("#attendanceDate").onchange = loadAttendance;
+
+  await loadRoster();
+  await loadSchedule();
+  await loadAttendance();
+
+  refreshTimer = setInterval(loadAttendance,5000);
+  connectEvents("attendance",loadAttendance);
+}
+
+/* =====================================================
+   STUDENT DASHBOARD
+===================================================== */
+
+async function studentHome() {
+  stopBackgroundTasks();
+
+  app.innerHTML = header("Student Dashboard") + `
+    <div class="card">
+      <h2>Join a class</h2>
+
+      <div class="field">
+        <label>Group joining code</label>
+        <input id="joinCode" placeholder="Enter teacher's group code">
+      </div>
+
+      <div class="field">
+        <label>Your personal PIN</label>
+        <input id="personalPin" placeholder="Enter your personal PIN">
+      </div>
+
+      <button id="joinGroup">Join Class</button>
+      <p class="error" id="joinError"></p>
+    </div>
+
+    <h2>Proximity status</h2>
+    <div class="card">
+      <p id="gpsStatus">Checking GPS...</p>
+      <p id="bleStatus">Bluetooth not started.</p>
+
+      <div class="row">
+        <button id="startBLE">Start Bluetooth Scan</button>
+        <button class="secondary" id="stopBLE">Stop Scan</button>
+      </div>
+
+      <p class="muted">
+        Keep this page open during class. Location and Bluetooth
+        reports are sent to the attendance server.
+      </p>
+    </div>
+
+    <h2>Attendance codes</h2>
+    <div id="codes">
+      <p class="muted">Waiting for your teacher to send a code...</p>
+    </div>
+
+    <h2>Your classes</h2>
+    <div id="studentGroups"></div>
+  `;
+
+  activateLogout();
+
+  $("#joinGroup").onclick = async () => {
+    try {
+      const joinCode = $("#joinCode").value.trim();
+      const pin = $("#personalPin").value.trim();
+
+      await api(
+        "groups/join",
+        "POST",
+        {joinCode,pin}
+      );
+
+      $("#joinError").textContent = "Successfully joined the class.";
+      $("#joinError").className = "success";
+
+      $("#joinCode").value = "";
+      $("#personalPin").value = "";
+
+      loadStudentGroups();
+
+    } catch (error) {
+      $("#joinError").textContent = error.message;
+      $("#joinError").className = "error";
+    }
+  };
+
+  async function loadStudentGroups() {
+    try {
+      const groups = await api("groups");
+
+      $("#studentGroups").innerHTML = groups.length
+        ? groups.map(group => `
+            <div class="card">
+              <strong>${escapeHTML(group.name)}</strong>
+            </div>
+          `).join("")
+        : `<p class="muted">You have not joined any classes.</p>`;
+
+    } catch (error) {
+      $("#studentGroups").textContent = error.message;
+    }
+  }
+
+  /* GPS tracking */
+  function startGPS() {
+    if (!navigator.geolocation) {
+      $("#gpsStatus").textContent = "GPS is not supported.";
+      return;
+    }
+
+    navigator.geolocation.watchPosition(
+      position => {
+        gpsPosition = {
+          lat:position.coords.latitude,
+          lng:position.coords.longitude
+        };
+
+        $("#gpsStatus").textContent =
+          "GPS active. Accuracy: approximately " +
+          Math.round(position.coords.accuracy) + " metres.";
+
+        sendHeartbeat();
+      },
+      error => {
+        $("#gpsStatus").textContent =
+          "GPS unavailable. Allow location permission in your browser.";
+      },
+      {
+        enableHighAccuracy:true,
+        maximumAge:5000,
+        timeout:15000
+      }
+    );
+  }
+
+  /* =================================================
+     BLUETOOTH ADVERTISEMENT SCANNING
+
+     Experimental API. The browser/device must support
+     navigator.bluetooth.requestLEScan.
+
+     The BLE_BEACON_ID on the server must match the
+     Bluetooth advertised device name.
+  ================================================= */
+
+  $("#startBLE").onclick = async () => {
+    try {
+      if (!navigator.bluetooth ||
+          !navigator.bluetooth.requestLEScan) {
+        throw new Error(
+          "This browser does not support Bluetooth advertisement scanning. Use a compatible browser/device or a native mobile app."
+        );
+      }
+
+      $("#bleStatus").textContent =
+        "Requesting Bluetooth scan permission...";
+
+      const scan = await navigator.bluetooth.requestLEScan({
+        acceptAllAdvertisements:true
+      });
+
+      bleScan = scan;
+
+      navigator.bluetooth.addEventListener(
+        "advertisementreceived",
+        event => {
+          const name = event.device.name;
+
+          if (!name) return;
+
+          bleData = {
+            bleBeaconId:name.toLowerCase(),
+            bleRssi:event.rssi
+          };
+
+          $("#bleStatus").textContent =
+            "Bluetooth beacon detected: " + name +
+            " | Signal: " + event.rssi + " dBm";
+
+          sendHeartbeat();
+        }
+      );
+
+      $("#bleStatus").textContent =
+        "Bluetooth scanning started. Move near the classroom beacon.";
+
+    } catch (error) {
+      $("#bleStatus").textContent = error.message;
+    }
+  };
+
+  $("#stopBLE").onclick = () => {
+    if (bleScan) {
+      try { bleScan.stop(); } catch {}
+    }
+    bleScan = null;
+    bleData = null;
+
+    $("#bleStatus").textContent = "Bluetooth scan stopped.";
+    sendHeartbeat();
+  };
+
+  /* Send GPS and BLE data to server */
+  async function sendHeartbeat() {
+    try {
+      await api("heartbeat","POST",{
+        lat:gpsPosition ? gpsPosition.lat : null,
+        lng:gpsPosition ? gpsPosition.lng : null,
+        bleBeaconId:bleData ? bleData.bleBeaconId : null,
+        bleRssi:bleData ? bleData.bleRssi : null
+      });
+    } catch (error) {
+      console.warn("Heartbeat:",error.message);
+    }
+  }
+
+  /* Attendance code display */
+  function displayCode(codeData) {
+    const containerId = "code-" + codeData.groupId;
+    let element = document.getElementById(containerId);
+
+    if (!element) {
+      element = document.createElement("div");
+      element.id = containerId;
+      $("#codes").prepend(element);
+    }
+
+    element.className = "codebox";
+
+    element.innerHTML = `
+      <h3>${escapeHTML(codeData.groupName)}</h3>
+      <p>Your attendance code</p>
+
+      <strong>${escapeHTML(codeData.code)}</strong>
+
+      <p>
+        Expires at:
+        ${timeText(codeData.expiresAt)}
+      </p>
+
+      <div class="row" style="justify-content:center">
+        <input class="attendanceInput"
+          inputmode="numeric"
+          maxlength="6"
+          placeholder="Enter 6-digit code"
+          style="max-width:180px;text-align:center">
+
+        <button class="markAttendance">
+          Mark Present
+        </button>
+      </div>
+
+      <p class="codeMessage muted"></p>
+    `;
+
+    element.querySelector(".markAttendance").onclick =
+      async () => {
+        const input = element.querySelector(".attendanceInput");
+        const message = element.querySelector(".codeMessage");
+        const button = element.querySelector(".markAttendance");
+
+        try {
+          button.disabled = true;
+
+          await sendHeartbeat();
+
+          await api(
+            `groups/${codeData.groupId}/mark`,
+            "POST",
+            {code:input.value.trim()}
+          );
+
+          element.innerHTML = `
+            <h3>${escapeHTML(codeData.groupName)}</h3>
+            <strong style="font-size:25px;letter-spacing:0">
+              Attendance marked successfully!
+            </strong>
+            <p>Thank you.</p>
+          `;
+
+        } catch (error) {
+          message.textContent = error.message;
+          button.disabled = false;
+        }
+      };
+  }
+
+  /* Load existing pending codes */
+  async function loadPendingCodes() {
+    try {
+      const codes = await api("pending");
+
+      if (!codes.length && !$("#codes").children.length) {
+        $("#codes").innerHTML =
+          `<p class="muted">No active attendance codes.</p>`;
+      }
+
+      codes.forEach(displayCode);
+
+    } catch (error) {
+      console.warn(error);
+    }
+  }
+
+  await loadStudentGroups();
+
+  startGPS();
+
+  await sendHeartbeat();
+
+  heartbeatTimer = setInterval(sendHeartbeat,5000);
+
+  await loadPendingCodes();
+
+  connectEvents("code",displayCode);
+}
+
+/* =====================================================
+   START APPLICATION
+===================================================== */
+
 start();
-</script></body></html>
+
+</script>
+</main>
+</body>
+</html>
